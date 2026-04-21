@@ -1,0 +1,91 @@
+---
+title: "Gráficos de la Estación Meteorológica del CIGEFI"
+author: "Daniel Pineda QUesada"
+format: 
+  html:
+    toc: true
+lang: es
+---
+## Introducción otro en cabezado
+
+Este documento contiene graficos estadísticos basados en los datos de la estación meteorologica automatica del Centro de Investigaciones en Geofisica de la Universidad de Costa Rica, correspondientes al 5 de abril de 2026 
+
+```{r}
+#| label: cargar-datos
+#| echo: false
+
+datos <- read.csv("estacion_cigefi.csv")
+```
+
+```{r}
+#| label: procesar-datos
+#| echo: false
+
+datos <- datos[, c("hora", "temperatura", "radiacion", "presion")]
+datos$periodo <- ifelse(datos$hora < 12, "mañana", "tarde")
+horas_frias <- datos[datos$temperatura <= 20, ]
+horas_calientes <- datos[datos$temperatura >= 24, ]
+datos <- datos[order(datos$hora), ]
+
+temperatura_x_periodo <- aggregate(
+  data = datos,
+  temperatura ~ periodo,
+  FUN = mean
+)
+
+radiacion_x_periodo <- aggregate(
+  data = datos,
+  radiacion ~ periodo,
+  FUN = mean
+)
+
+```
+
+## Promeido horario de Temperatura 
+
+```{r}
+#| label: grafico-temperatura-horas
+#| echo: true
+
+plot(
+  x = datos$hora,
+  y = datos$temperatura,
+  xlab = "Hora", 
+  ylab = "Temperatura (°C)",
+  col = "red",
+  pch = 20
+)
+```
+
+## Relacion entre radiación y temperatura
+
+```{r}
+#| label: grafico-radiacion-temperatura
+#| echo: false
+
+plot(
+  x = datos$radiacion,
+  y = datos$temperatura,
+  xlab = "Radiación (Kw/m²)",
+  ylab = "Temperatura (°c)",
+  col = "orange",
+  pch = 20
+)
+```
+
+##  Distribución de precion 
+
+```{r}
+#| label: grafico-ditribucion-presion
+#| code-fold: true
+
+hist(
+  x = datos$presion,
+  xlab = "Presion atmosferica (mb)",
+  ylab =  "Frecuencia",
+  main = "",
+  col = "cyan",
+)
+
+```
+
